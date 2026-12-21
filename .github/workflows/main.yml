@@ -25,13 +25,18 @@ jobs:
 
       - name: Unzip project and build Debug APK
         run: |
-          if [ -f "GlassAssistPro-Android16.zip" ]; then
-            unzip -o GlassAssistPro-Android16.zip
-          elif [ -f "project.zip" ]; then
-            unzip -o project.zip
+          if [ -f "settings.gradle.kts" ] || [ -f "settings.gradle" ]; then
+            echo "Project already extracted."
           else
-            echo "Error: No project ZIP found!"
-            exit 1
+            ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              echo "Unzipping $ZIP_FILE..."
+              unzip -o "$ZIP_FILE"
+            else
+              echo "Error: No project ZIP or Gradle files found. Files in repo:"
+              ls -la
+              exit 1
+            fi
           fi
           gradle assembleDebug --stacktrace
 
